@@ -1,6 +1,8 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System.Collections;
+using TMPro;
+
 
 public class ParryPlayer : MonoBehaviour, IParryable
 {
@@ -21,6 +23,10 @@ public class ParryPlayer : MonoBehaviour, IParryable
     private Vector3 normalPosition;
     private Quaternion normalRotation;
 
+    public int HP = 5;
+    public TextMeshProUGUI HPText;
+    
+
     private void Awake()
     {
         audioSource = GetComponent<AudioSource>();
@@ -30,6 +36,8 @@ public class ParryPlayer : MonoBehaviour, IParryable
     {
         normalPosition = swordPivot.localPosition;
         normalRotation = swordPivot.localRotation;
+
+        UpdateHPText();
     }
 
     private void Update()
@@ -38,6 +46,11 @@ public class ParryPlayer : MonoBehaviour, IParryable
         {
             StartCoroutine(ParryAnimation());
         }
+    }
+
+    private void UpdateHPText()
+    {
+        HPText.text = "Current Health - " + HP.ToString();
     }
 
     private IEnumerator ParryAnimation()
@@ -101,6 +114,19 @@ public class ParryPlayer : MonoBehaviour, IParryable
         {
             audioSource.PlayOneShot(HitSound);
             GetComponent<Renderer>().material.color = Color.red;
+            HP--;
+
+            if (HP < 0)
+            {
+                HP = 0;
+            }
+
+            UpdateHPText();
+
+            if (HP == 0)
+            {
+                gameObject.SetActive(false);
+            }
         }
 
         IsParrying = false;
